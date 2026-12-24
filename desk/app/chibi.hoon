@@ -630,6 +630,11 @@
       [%sigil ~]  [(give (ok 'text/javascript' (file /web/sigil/js))) state]
       [%style ~]  [(give (ok 'text/css' (file /web/style/css))) state]
       [%icon ~]   [(give (ok 'image/png' (file /web/icon/png))) state]
+      [%fonts ?(%jetbrains %sharetech) ~]
+    :_  state
+    %-  give
+    :-  [200 ~[['content-type' 'font/woff2'] ['cache-control' 'max-age=604800']]]
+    `.^(octs %cx /(scot %p our.bowl)/[q.byk.bowl]/(scot %da now.bowl)/web/fonts/[i.t.site]/woff2)
   ::
       [%api %state ~]
     [(give (json-response:gen:server state-json)) state]
@@ -666,6 +671,10 @@
       %resume
     ?.  paused  `state
     =.  paused  |
+    ::  a request that never got its answer would hold its place forever:
+    ::  starting again forgets them
+    ::
+    =.  state  state(busy 0, block-busy |, scanning ~)
     =^  cards  state  fill
     ?:  block-busy  [cards state]
     [[(rpc /rpc/block 'eth_blockNumber' a+~) cards] state(block-busy &)]

@@ -2,7 +2,7 @@
     info+'Live on-chain activity for Remilia collections (Milady, Remilio, Radbro, Schizo, YAYO): sales with prices, Blend loans, transfers, and which Urbit IDs are trading.'
     color+0x10.0e14
     image+'https://raw.githubusercontent.com/nosfyl/chibi/main/desk/web/icon.png'
-    version+[1 0 1]
+    version+[1 0 2]
     website+'https://github.com/nosfyl/chibi'
     license+'MIT'
     base+'chibi'

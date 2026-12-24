@@ -2,73 +2,72 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>chibi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chibi</title>
   <link rel="icon" type="image/png" href="/apps/chibi/icon">
   <link rel="stylesheet" href="/apps/chibi/style">
+  <script>
+    // before anything paints: Vantage's colours if we're in its window (as it last told us), else light or dark as the system is
+    (() => {
+      const el = document.documentElement, framed = parent !== window;
+      el.classList.toggle('framed', framed);
+      let look = null; try { look = framed && JSON.parse(localStorage.getItem('chibi.look')); } catch {}
+      el.classList.toggle('light', look ? !!look.light : matchMedia('(prefers-color-scheme: light)').matches);
+      if (look) for (const k in look.vars) el.style.setProperty(k, look.vars[k]);
+    })();
+  </script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/apps/chibi"><img src="/apps/chibi/icon" alt="" width="30" height="30"><span>chibi</span></a>
-    <nav id="colls" class="colls" aria-label="Collection"></nav>
-    <form id="search" class="search" autocomplete="off">
-      <input id="q" placeholder="token #, 0x address or ~ship" spellcheck="false" aria-label="Search activity">
+    <a class="brand" href="#/"><img src="/apps/chibi/icon" alt="" width="22" height="22"><span>Chibi</span></a>
+    <nav id="colls" class="tabs" aria-label="Collection"></nav>
+    <form id="search" autocomplete="off">
+      <input id="q" placeholder="Token, 0x or ~ship" spellcheck="false" autocapitalize="off" aria-label="Find a token, wallet or ship">
     </form>
-    <button id="sync" class="sync" title="Sync &amp; storage settings"></button>
+    <button id="sync" class="sync"></button>
   </header>
 
-  <main class="grid">
-    <section id="stats" class="stats" aria-label="Collection stats"></section>
-
-    <section class="card chartcard">
-      <div class="cardhead">
-        <h2 id="charttitle">Sales</h2>
+  <main class="explore" id="explore">
+    <section class="stage">
+      <div class="mhd">
+        <div class="mtt"><h1 id="title"></h1><div id="sub"></div></div>
         <div id="ranges" class="seg" role="group" aria-label="Time range">
           <button data-r="1">24h</button><button data-r="7">7d</button><button data-r="30">30d</button>
         </div>
+        <button class="ib" id="sidebtn" aria-label="Side panel"></button>
       </div>
-      <div id="legend" class="legend"></div>
-      <div id="chart" class="chart"><svg id="svg" role="img" aria-label="Sale prices over time"></svg><div id="tip" class="tip" hidden></div></div>
-      <div id="chartnote" class="note"></div>
+      <div id="stats" class="stats"></div>
+      <div class="chd"><span id="charttitle" class="lbl"></span><span id="legend" class="legend"></span></div>
+      <div id="chart" class="chart"><svg id="svg" role="img" aria-label="Sales over time. The activity list has the same sales as text."></svg><div id="tip" class="tip" hidden></div><div id="blank" class="blank" hidden></div></div>
+      <div id="latest" class="latest" aria-label="Latest sales"></div>
     </section>
 
-    <section class="card feedcard">
-      <div class="cardhead">
-        <h2>Activity</h2>
-        <div id="kinds" class="seg small" role="group" aria-label="Filter activity">
-          <button data-k="all">All</button><button data-k="sale">Sales</button><button data-k="loan">Loans</button><button data-k="move">Transfers</button><button data-k="watch">★ Watched</button>
+    <div class="side" id="side">
+      <aside class="panel" id="panel" hidden></aside>
+      <div class="browse" id="browse">
+        <div class="btabs" role="tablist">
+          <button role="tab" data-b="feed">Activity</button><button role="tab" data-b="ships">Ships</button><button role="tab" data-b="watch">Watching</button>
+        </div>
+        <div class="pane" id="p-feed">
+          <div id="kinds" class="kinds" role="group" aria-label="Show">
+            <button data-k="all">All</button><button data-k="sale">Sales</button><button data-k="loan">Loans</button><button data-k="move">Transfers</button>
+          </div>
+          <div id="feed" class="feed"></div>
+        </div>
+        <div class="pane" id="p-ships" hidden><div id="ships" class="feed"></div></div>
+        <div class="pane" id="p-watch" hidden>
+          <form id="watchform" class="wform" autocomplete="off">
+            <input id="watchin" placeholder="Milady 1234, 0x or ~ship" spellcheck="false" autocapitalize="off" aria-label="Watch a token, wallet or ship">
+            <button type="submit">Watch</button>
+          </form>
+          <div id="watches"></div>
+          <div class="lbl wh">Alert on a sale under</div>
+          <div id="below"></div>
+          <button id="notify"></button>
         </div>
       </div>
-      <div id="feed" class="feed"></div>
-    </section>
-
-    <section class="card sidecard">
-      <div class="side1">
-        <div class="cardhead"><h2>Urbit IDs trading</h2><span id="shipct" class="note"></span></div>
-        <div id="ships" class="ships"></div>
-      </div>
-      <div class="side2">
-        <div class="cardhead"><h2>Watchlist &amp; alerts</h2></div>
-        <form id="watchform" class="watchform" autocomplete="off">
-          <input id="watchin" placeholder="#1234, 0x… or ~ship" spellcheck="false" aria-label="Add to watchlist">
-          <button type="submit">Watch</button>
-        </form>
-        <div id="watches" class="watches"></div>
-        <div class="alertrule">
-          <span id="alerthint" class="note">Pick a collection above to set a price alert for it.</span>
-          <label id="alertrule">Alert on a <b id="alertcoll"></b> sale under <input id="below" type="number" min="0" step="0.01" placeholder="—"> ETH</label>
-          <button id="notify" class="ghost">Enable notifications</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="drawer" class="drawer" hidden>
-    <div class="drawerbox" role="dialog" aria-modal="true" aria-labelledby="dtitle">
-      <button id="dclose" class="dclose" aria-label="Close">✕</button>
-      <div id="dbody"></div>
     </div>
-  </div>
+  </main>
 
   <script src="/apps/chibi/sigil"></script>
   <script src="/apps/chibi/app"></script>

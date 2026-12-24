@@ -37,13 +37,14 @@ Chibi watches five collections on Ethereum:
 
 ### All collections
 
-- One feed of everything, newest first, filterable by sales, loans, transfers or your watchlist.
-- A tile per collection with its 7-day median sale and today's sales count.
+- One feed of everything, newest first, filterable by sales, loans or transfers. A wallet moving many tokens at once is one row.
+- Each collection's 7-day median sale and today's sales count.
 - Volume per day (or per hour on 24h), stacked by collection.
+- The latest sales as pictures along the bottom.
 
 ### One collection
 
-- **Last sale**, **lowest sale in 24h** (a floor estimate), **7-day median**, and volume over 24h, 7d and 30d.
+- **Last sale**, **lowest sale in 24h** (a floor estimate), **7-day median**, 30-day volume and Blend loans.
 - A chart of every sale, colored by marketplace, with a rolling median. Hover for the token, click to open it.
 
 ![A collection: stats, sales chart and activity](docs/screenshots/collection.png)
@@ -52,29 +53,32 @@ Chibi watches five collections on Ethereum:
 
 - Click any token for its history and links to OpenSea, Blur and Etherscan.
 - Wallets that own an Urbit ID show the **@p and sigil** instead of a 0x address. Chibi matches owner addresses against your ship's own Azimuth state, so no outside lookup is involved.
-- **Urbit IDs trading** lists every wallet in the activity that owns a point, with what it bought and sold.
-- Search by token number, `0x` address or `~ship`.
+- **Ships** lists every wallet in the activity that owns a point, with what it bought and sold.
+- Search by token number (`milady 1234`, or just `1234`), `0x` address or `~ship`.
+- Every collection, token, wallet and ship has its own address, so Back works and links can be kept.
 
-| A token | A wallet with an Urbit ID |
+| A token | Sync and storage |
 |---|---|
-| ![token history](docs/screenshots/token.png) | ![wallet with @p](docs/screenshots/wallet.png) |
+| ![token history](docs/screenshots/token.png) | ![sync settings](docs/screenshots/control.png) |
+
+### In Vantage
+
+In a [Vantage](https://github.com/nosfyl/vantage) window Chibi takes on the desktop's colours, light or dark. Anywhere else it follows your system.
 
 ### Watchlist and alerts
 
-Watch tokens, wallets or ships to highlight them in the feed. Set a "sale under X ETH" alert per collection. With notifications enabled, the browser alerts you while Chibi is open in a tab.
+Watch tokens, wallets or ships to highlight them in the feed. Set a "sale under" price per collection. With notifications enabled, the browser alerts you while Chibi is open in a tab.
 
 ### Sync and storage
 
 Click the sync status in the top-right corner to open the controls:
 
-- **Pause / Resume** stops all fetching but keeps what's stored.
+- **Pause / Start** stops all fetching but keeps what's stored. If a sync ever hangs, pausing and starting again frees it.
 - **Switch collections off** you don't care about. This stops syncing them and deletes their stored history.
-- **History window**: 7, 14, 30 or 60 days. Older events are deleted, so a smaller window keeps your ship lighter.
-- **Clear all data** wipes everything and syncs again from scratch.
+- **Keep**: 7, 14, 30 or 60 days. Older events are deleted, so a smaller window keeps your ship lighter.
+- **Clear and re-read** wipes everything and syncs again from scratch.
 
 Thirty days of all five collections is a few thousand events, around 1 MB.
-
-<img src="docs/screenshots/control.png" width="420" alt="Sync and storage controls">
 
 ## How prices are read
 
@@ -96,7 +100,7 @@ Chibi talks to Ethereum through the public node `rpc.mevblocker.io`, over your s
 | Piece | |
 |---|---|
 | `desk/app/chibi.hoon` | The agent. Polls the node over iris, decodes receipts, stores activity, matches owners to Urbit IDs, and serves the page and an owner-only JSON API. Collections are listed in its `collections` arm. |
-| `desk/web/app.js` | The dashboard: stats, charts, feed, drawers, watchlist and the sync controls. |
+| `desk/web/app.js` | The dashboard: stats, charts, feed, panels, watchlist and the sync controls. |
 | `desk/web/sigil.js` | [@urbit/sigil-js](https://github.com/urbit/sigil-js) 2.2.0 (MIT), vendored. |
 
 ### API
@@ -125,4 +129,4 @@ To add a collection, append it to the `collections` arm in the agent and add its
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The bundled fonts, JetBrains Mono and Share Tech Mono, are under the SIL OFL (`desk/web/fonts/OFL.txt`).
